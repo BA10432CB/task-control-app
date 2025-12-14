@@ -6,7 +6,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # install dependencies
-RUN nmp install
+RUN npm install
 
 # Copy source code
 COPY . .

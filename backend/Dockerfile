@@ -1,9 +1,9 @@
-FROM golang:1.21-alpine
+FROM golang:1.25.5-alpine3.23
 
 WORKDIR /app
 
 # Install air for hot reload
-RUN go install github.com/cosmtrek/air@latest
+RUN go install github.com/air-verse/air@latest
 
 # Copy go mod files
 COPY go.mod go.sum ./
