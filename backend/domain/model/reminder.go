@@ -1,0 +1,13 @@
+package model
+
+import "time"
+
+// Reminder はリマインダーを表す構造体です
+type Reminder struct {
+	ID          string    `json:"id"`                    // リマインダーの一意識別子
+	TaskID      string    `json:"task_id"`               // 関連するタスクの一意識別子
+	Title       string    `json:"title"`                 // リマインダーのタイトル
+	Description *string   `json:"description,omitempty"` // リマインダーの詳細説明
+	NotifyAt    time.Time `json:"notify_at"`             // 通知時間（Unixタイムスタンプ）
+	Recurrence  *string   `json:"recurrence,omitempty"`  // 繰り返し（例: "daily", "weekly", "monthly"）
+}

@@ -6,9 +6,16 @@ import (
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/tanakatoshimitsu/task-control-app/backend/handlers"
+	"github.com/tanakatoshimitsu/task-control-app/backend/repository"
+	"github.com/tanakatoshimitsu/task-control-app/backend/usecase"
 )
 
 func main() {
+	repo := repository.NewTaskRepository("./data/tasks.json")
+	usecase := usecase.NewTaskUsecase(repo)
+	handler := handlers.NewTaskHandler(usecase)
+
 	r := gin.Default()
 
 	// CORS設定
@@ -32,12 +39,8 @@ func main() {
 	// API v1 グループ
 	v1 := r.Group("/api")
 	{
-		// タスク関連エンドポイント（仮）
-		v1.GET("/tasks", func(c *gin.Context) {
-			c.JSON(http.StatusOK, gin.H{
-				"tasks": []string{},
-			})
-		})
+		v1.GET("/tasks", handler.GetTasks)
+		v1.POST("/tasks", handler.CreateTask)
 	}
 
 	// サーバー起動

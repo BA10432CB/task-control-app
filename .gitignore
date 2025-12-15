@@ -8,6 +8,7 @@
 *.out
 go.work
 /backend/tmp/
+/backend/data/
 
 # Vue.js / Node
 node_modules/
