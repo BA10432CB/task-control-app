@@ -39,8 +39,12 @@ func main() {
 	// API v1 グループ
 	v1 := r.Group("/api")
 	{
-		v1.GET("/tasks", handler.GetTasks)
+		v1.GET("/tasks", handler.ListTasks)
+		v1.GET("/tasks/:id", handler.GetTask)
 		v1.POST("/tasks", handler.CreateTask)
+		v1.PUT("/tasks", handler.UpdateTask)
+		// v1.PATCH("/tasks/:id/complete", handler.CompleteTask)
+		v1.DELETE("/tasks/:id", handler.DeleteTask)
 	}
 
 	// サーバー起動

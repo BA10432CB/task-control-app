@@ -14,11 +14,6 @@ type TaskRepository struct {
 	mu       sync.RWMutex // 並行アクセスを防ぐためのmutex
 }
 
-// type JSONTaskRepository struct {
-// 	filePath string
-// 	mu       sync.RWMutex // 並行アクセスを防ぐためのmutex
-// }
-
 func NewTaskRepository(filePath string) *TaskRepository {
 	return &TaskRepository{
 		filePath: filePath,
@@ -27,31 +22,12 @@ func NewTaskRepository(filePath string) *TaskRepository {
 }
 
 // タスク一覧を取得
+// FindAll - 全件取得
 func (r *TaskRepository) FindAll() ([]model.Task, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
-	// ファイル読み込み
-	data, err := os.ReadFile(r.filePath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return []model.Task{}, nil // ファイルが存在しない場合は空のスライスを返す
-		}
-		return nil, err
-	}
-
-	// 空ファイルの場合
-	if len(data) == 0 {
-		return []model.Task{}, nil
-	}
-
-	// JSONデコード
-	var tasks []model.Task
-	if err = json.Unmarshal(data, &tasks); err != nil {
-		return nil, err
-	}
-
-	return tasks, nil
+	return r.findAllWithoutLock()
 }
 
 // ID指定でタスク取得
@@ -93,17 +69,48 @@ func (r *TaskRepository) findAllWithoutLock() ([]model.Task, error) {
 	return tasks, nil
 }
 
-func (r *TaskRepository) Save(task model.Task) error {
+// saveWithoutLock - ロックなしで保存
+func (r *TaskRepository) saveWithoutLock(tasks []model.Task) error {
+	data, err := json.MarshalIndent(tasks, "", "  ")
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(r.filePath, data, 0644)
+}
+
+// Create - タスクを配列に追加する
+func (r *TaskRepository) Create(task model.Task) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	// 既存タスク読み込み
 	tasks, err := r.findAllWithoutLock()
 	if err != nil {
 		return err
 	}
 
-	// 既存タスクの更新 or 新規登録
+	// 重複チェック
+	for _, t := range tasks {
+		if t.ID == task.ID {
+			return fmt.Errorf("task already exists: %s", task.ID)
+		}
+	}
+
+	tasks = append(tasks, task)
+	return r.saveWithoutLock(tasks)
+}
+
+// Update - タスクを置き換えるだけ
+func (r *TaskRepository) Update(task model.Task) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	tasks, err := r.findAllWithoutLock()
+	if err != nil {
+		return err
+	}
+
+	// 存在チェック & 更新
 	found := false
 	for i, t := range tasks {
 		if t.ID == task.ID {
@@ -112,20 +119,15 @@ func (r *TaskRepository) Save(task model.Task) error {
 			break
 		}
 	}
+
 	if !found {
-		tasks = append(tasks, task)
+		return fmt.Errorf("task not found: %s", task.ID)
 	}
 
-	// JSONエンコード
-	data, err := json.MarshalIndent(tasks, "", "  ")
-	if err != nil {
-		return err
-	}
-
-	// ファイルに書き込み
-	return os.WriteFile(r.filePath, data, 0644)
+	return r.saveWithoutLock(tasks)
 }
 
+// Delete - IDを除外して保存
 func (r *TaskRepository) Delete(id string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -135,7 +137,6 @@ func (r *TaskRepository) Delete(id string) error {
 		return err
 	}
 
-	// 該当タスクを除外
 	newTasks := []model.Task{}
 	found := false
 	for _, task := range tasks {
@@ -150,11 +151,5 @@ func (r *TaskRepository) Delete(id string) error {
 		return fmt.Errorf("task not found: %s", id)
 	}
 
-	// 保存
-	data, err := json.MarshalIndent(newTasks, "", "  ")
-	if err != nil {
-		return err
-	}
-
-	return os.WriteFile(r.filePath, data, 0644)
+	return r.saveWithoutLock(newTasks)
 }
