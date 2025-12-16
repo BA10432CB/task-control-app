@@ -42,3 +42,6 @@ logs
 
 # Docker
 docker-compose.override.yml
+
+# Others
+memo.txt
