@@ -12,9 +12,13 @@ import (
 )
 
 func main() {
-	repo := repository.NewTaskRepository("./data/tasks.json")
-	usecase := usecase.NewTaskUsecase(repo)
-	handler := handlers.NewTaskHandler(usecase)
+	taskRepo := repository.NewTaskRepository("./data/tasks.json")
+	taskUsecase := usecase.NewTaskUsecase(*taskRepo)
+	taskHandler := handlers.NewTaskHandler(taskUsecase)
+
+	subtaskRepo := repository.NewSubtaskRepository(taskRepo)
+	subtaskUsecase := usecase.NewSubtaskUsecase(subtaskRepo, taskRepo)
+	subtaskHandler := handlers.NewSubtaskHandler(subtaskUsecase)
 
 	r := gin.Default()
 
@@ -39,12 +43,21 @@ func main() {
 	// API v1 グループ
 	v1 := r.Group("/api")
 	{
-		v1.GET("/tasks", handler.ListTasks)
-		v1.GET("/tasks/:id", handler.GetTask)
-		v1.POST("/tasks", handler.CreateTask)
-		v1.PUT("/tasks", handler.UpdateTask)
-		// v1.PATCH("/tasks/:id/complete", handler.CompleteTask)
-		v1.DELETE("/tasks/:id", handler.DeleteTask)
+		// サブタスク（より具体的なルートを先に登録）
+		v1.GET("/tasks/:id/subtasks", subtaskHandler.ListSubtasks)
+		v1.POST("/tasks/:id/subtasks", subtaskHandler.CreateSubtask)
+		v1.GET("/subtasks/:id", subtaskHandler.GetSubtask)
+		v1.PUT("/subtasks/:id", subtaskHandler.UpdateSubtask)
+		v1.DELETE("/subtasks/:id", subtaskHandler.DeleteSubtask)
+		// v1.PATCH("/subtasks/:id/complete", subtaskHandler.CompleteSubtask)
+
+		// タスク
+		v1.GET("/tasks", taskHandler.ListTasks)
+		v1.POST("/tasks", taskHandler.CreateTask)
+		v1.PUT("/tasks", taskHandler.UpdateTask)
+		v1.GET("/tasks/:id", taskHandler.GetTask)
+		v1.DELETE("/tasks/:id", taskHandler.DeleteTask)
+		// v1.PATCH("/tasks/:id/complete", taskHandler.CompleteTask)
 	}
 
 	// サーバー起動

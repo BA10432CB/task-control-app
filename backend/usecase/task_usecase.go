@@ -12,8 +12,8 @@ type TaskUsecase struct {
 	repo repository.TaskRepository
 }
 
-func NewTaskUsecase(repo *repository.TaskRepository) *TaskUsecase {
-	return &TaskUsecase{repo: *repo}
+func NewTaskUsecase(repo repository.TaskRepository) *TaskUsecase {
+	return &TaskUsecase{repo: repo}
 }
 
 // CreateTask - タスク新規作成

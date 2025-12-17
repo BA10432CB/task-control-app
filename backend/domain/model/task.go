@@ -12,20 +12,11 @@ type Task struct {
 	Status      StatusType   `json:"status"`                 // タスクの状態（例: "pending", "in_progress", "completed"）
 	Priority    PriorityType `json:"priority"`               // タスクの優先度（例: 高/中/低の範囲で設定）
 	DueDate     *time.Time   `json:"due_date,omitempty"`     // 期限
+	Subtasks    []Subtask    `json:"subtasks,omitempty"`     // サブタスクのリスト
 	CreatedAt   time.Time    `json:"created_at"`             // 作成日時
 	UpdatedAt   time.Time    `json:"updated_at"`             // 更新日時
 	CompletedAt *time.Time   `json:"completed_at,omitempty"` // 完了日時
 }
-
-// StatusType はタスクの状態を表す型です
-type StatusType int
-
-// StatusType の定義
-const (
-	StatusPending StatusType = iota
-	StatusInProgress
-	StatusCompleted
-)
 
 // PriorityType はタスクの優先度を表す型です
 type PriorityType int
