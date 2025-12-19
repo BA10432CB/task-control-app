@@ -1,5 +1,7 @@
 package usecase
 
+import "github.com/google/uuid"
+
 func GenerateID() string {
-	return "some-unique-id" // ここでは簡略化のため固定値を返す
+	return uuid.New().String()
 }
