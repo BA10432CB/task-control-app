@@ -9,7 +9,8 @@ services:
     environment:
       - GO_ENV=development
     volumes:
-      - ./backend/data:/app/data
+      - ./backend:/app
+      - /app/tmp
     networks:
       - task-control-network
 
@@ -22,6 +23,9 @@ services:
       - "5173:5173"
     environment:
       - VITE_API_URL=http://localhost:8080
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
     networks:
       - task-control-network
     depends_on:

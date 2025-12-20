@@ -127,31 +127,16 @@ const cancel = () => {
                         />
                     </v-col>
                     <v-col cols="6">
-                        <v-menu
-                            v-model="dateMenu"
-                            :close-on-content-click="false"
-                            transition="scale-transition"
-                            offset-y
-                            min-width="auto"
-                        >
-                            <template v-slot:activator="{ props }">
-                                <v-text-field
-                                    v-model="formData.due_date"
-                                    label="期限"
-                                    prepend-icon="mdi-calendar"
-                                    readonly
-                                    variant="outlined"
-                                    density="comfortable"
-                                    :disabled="isSaving"
-                                    v-bind="props"
-                                />
-                            </template>
-                            <v-date-picker
-                                v-model="formData.due_date"
-                                @update:model-value="dateMenu = false"
-                                :min="new Date().toISOString().substr(0, 10)"
-                            />
-                        </v-menu>
+                        <VueDatePicker
+                            v-model="formData.due_date"
+                            :enable-time-picker="false"
+                            :min-date="new Date()"
+                            placeholder="期限を選択"
+                            format="yyyy/MM/dd"
+                            :dark="true"
+                            auto-apply
+                            :disabled="isSaving"
+                        />
                     </v-col>
                 </v-row>
             </v-card-text>
