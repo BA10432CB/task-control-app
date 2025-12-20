@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { STATUS, PRIORITY_COLORS, PRIORITY_LABELS } from '@/utils/constant'
+import { formatDate } from '@/utils/formatters'
 
 const props = defineProps({
     task: {
@@ -13,7 +14,7 @@ const props = defineProps({
     }
 })
 
-const emit = defineEmits(['click', 'toggle'])
+const emit = defineEmits(['toggle'])
 
 // 完了状態
 const isCompleted = computed(() => props.task.status === STATUS.COMPLETED)
@@ -33,17 +34,11 @@ const toggleStatus = () => {
     const newStatus = isCompleted.value ? STATUS.PENDING : STATUS.COMPLETED
     emit('toggle', newStatus)
 }
-
-// タスククリック
-const handleClick = () => {
-    emit('click')
-}
 </script>
 
 <template>
     <v-list-item
         :class="{ 'text-decoration-line-through': isCompleted }"
-        @click="handleClick"
     >
         <!-- チェックボックス -->
         <template v-slot:prepend>
@@ -80,6 +75,12 @@ const handleClick = () => {
             >
                 {{ subtaskProgress.completed }}/{{ subtaskProgress.total }}
             </v-chip>
+
+            <!-- 期限 -->
+            <span v-if="task.due_date" class="text-caption text-medium-emphasis mr-3">
+                <v-icon size="small" class="mr-1">mdi-calendar</v-icon>
+                {{ formatDate(task.due_date) }}
+            </span>
 
             <!-- 展開アイコン -->
             <v-icon>

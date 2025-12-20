@@ -136,6 +136,7 @@ const cancel = () => {
                             :dark="true"
                             auto-apply
                             :disabled="isSaving"
+                            teleport="body"
                         />
                     </v-col>
                 </v-row>

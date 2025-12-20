@@ -3,6 +3,8 @@ import { ref, computed } from 'vue'
 import { useTaskStore } from '@/stores/taskStore'
 import { STATUS, PRIORITY, STATUS_LABELS, PRIORITY_LABELS, PRIORITY_COLORS } from '@/utils/constant'
 import SubtaskList from './SubtaskList.vue'
+import VueDatePicker from '@vuepic/vue-datepicker'
+import '@vuepic/vue-datepicker/dist/main.css'
 
 const props = defineProps({
     task: {
@@ -110,14 +112,20 @@ const deleteTask = async () => {
         </v-row>
 
         <!-- 期限 -->
-        <v-text-field
-            v-model="editedTask.due_date"
-            label="期限"
-            type="date"
-            variant="outlined"
-            density="compact"
-            @blur="saveTask"
-        />
+        <div class="mb-4">
+            <label class="text-caption text-medium-emphasis mb-1 d-block">期限</label>
+            <VueDatePicker
+                v-model="editedTask.due_date"
+                :enable-time-picker="false"
+                :min-date="new Date()"
+                placeholder="期限を選択"
+                format="yyyy/MM/dd"
+                :dark="true"
+                auto-apply
+                teleport="body"
+                @update:model-value="saveTask"
+            />
+        </div>
 
         <!-- サブタスク一覧 -->
         <v-divider class="my-4" />

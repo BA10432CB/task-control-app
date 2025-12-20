@@ -18,10 +18,11 @@ import { VMenu } from 'vuetify/components/VMenu'
 import { VTabs, VTab } from 'vuetify/components/VTabs'
 import { VWindow, VWindowItem } from 'vuetify/components/VWindow'
 import { VSnackbar } from 'vuetify/components/VSnackbar'
-import { VList, VListItem, VListItemTitle } from 'vuetify/components/VList'
+import { VList, VListItem, VListItemTitle, VListItemSubtitle } from 'vuetify/components/VList'
 import { VCheckbox } from 'vuetify/components/VCheckbox'
 import { VExpansionPanels, VExpansionPanel, VExpansionPanelTitle, VExpansionPanelText } from 'vuetify/components/VExpansionPanel'
 import { VProgressCircular } from 'vuetify/components/VProgressCircular'
+import { VDivider } from 'vuetify/components/VDivider'
 
 const vuetify = createVuetify({
 components: {
@@ -52,12 +53,14 @@ components: {
     VList,
     VListItem,
     VListItemTitle,
+    VListItemSubtitle,
     VCheckbox,
     VExpansionPanels,
     VExpansionPanel,
     VExpansionPanelTitle,
     VExpansionPanelText,
     VProgressCircular,
+    VDivider,
 },
 theme: {
     defaultTheme: 'dark',

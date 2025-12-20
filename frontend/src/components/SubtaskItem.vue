@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { STATUS, STATUS_COLORS } from '@/utils/constant'
+import { STATUS } from '@/utils/constant'
 
 const props = defineProps({
     subtask: {
@@ -32,7 +32,7 @@ const deleteSubtask = () => {
     >
         <template v-slot:prepend>
         <v-checkbox
-            :value="isCompleted"
+            :model-value="isCompleted"
             @update:model-value="toggleStatus"
             hide-details
             density="compact"
@@ -49,14 +49,14 @@ const deleteSubtask = () => {
             期限: {{ new Date(subtask.due_date).toLocaleDateString('ja-JP') }}
         </v-list-item-subtitle>
 
-        <!-- 削除ボタン -->>
+        <!-- 削除ボタン -->
         <template v-slot:append>
             <v-btn
                 icon="mdi-delete"
                 variant="text"
                 size="small"
                 color="error"
-                @click="handleDelete"
+                @click="deleteSubtask"
             />
         </template>
     </v-list-item>

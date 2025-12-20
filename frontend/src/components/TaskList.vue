@@ -22,7 +22,8 @@ const expandedTask = computed({
     get: () => taskStore.activeTaskId ? [taskStore.activeTaskId] : [],
     set: (value) => {
         // v-expansion-panelsは配列で管理するため、最初の要素を取得
-        taskStore.setActiveTask(value[0] || null)
+        const taskId = Array.isArray(value) && value.length > 0 ? value[0] : null
+        taskStore.setActiveTask(taskId)
     }
 })
 
@@ -67,11 +68,11 @@ const handleToggle = async (task, newStatus) => {
                 :value="task.id"
             >
                 <!-- 折りたたみ時のヘッダー（TaskItem） -->
-                <v-expansion-panel-title class="pa-0">
+                <v-expansion-panel-title class="pa-0" hide-actions>
                     <TaskItem
                         :task="task"
                         :is-active="expandedTask.includes(task.id)"
-                        @click="handleTaskClick(task.id)"
+                        @click.stop="handleTaskClick(task.id)"
                         @toggle="(newStatus) => handleToggle(task, newStatus)"
                     />
                 </v-expansion-panel-title>
