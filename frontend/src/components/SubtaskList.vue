@@ -90,7 +90,7 @@ try {
                 variant="outlined"
                 hide-details
                 :disabled="isAdding"
-                @keyup.enter="addSubtask"
+                @keyup.enter="$event.target.blur()"
             />
             <v-btn
                 icon="mdi-plus"

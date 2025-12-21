@@ -129,7 +129,7 @@ const deleteTask = async () => {
 
         <!-- サブタスク一覧 -->
         <v-divider class="my-4" />
-        <div class="text-subtitle-2 mb-2">サブタスク</div>
+        <!-- <div class="text-subtitle-2 mb-2">サブタスク</div> -->
         <SubtaskList
             :task-id="task.id"
             :subtasks="task.subtasks"

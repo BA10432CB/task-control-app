@@ -29,7 +29,12 @@ const expandedTask = computed({
 
 // タスククリック
 const handleTaskClick = (taskId) => {
-    taskStore.setActiveTask(taskId)
+    // 現在のactiveTaskIdと同じ場合は閉じる、違う場合は開く
+    if (taskStore.activeTaskId === taskId) {
+        taskStore.setActiveTask(null)
+    } else {
+        taskStore.setActiveTask(taskId)
+    }
 }
 
 // ステータス切り替え
@@ -68,13 +73,14 @@ const handleToggle = async (task, newStatus) => {
                 :value="task.id"
             >
                 <!-- 折りたたみ時のヘッダー（TaskItem） -->
-                <v-expansion-panel-title class="pa-0" hide-actions>
-                    <TaskItem
-                        :task="task"
-                        :is-active="expandedTask.includes(task.id)"
-                        @click.stop="handleTaskClick(task.id)"
-                        @toggle="(newStatus) => handleToggle(task, newStatus)"
-                    />
+                <v-expansion-panel-title hide-actions>
+                    <div @click.stop="handleTaskClick(task.id)" style="width: 100%;">
+                        <TaskItem
+                            :task="task"
+                            :is-active="expandedTask.includes(task.id)"
+                            @toggle="(newStatus) => handleToggle(task, newStatus)"
+                        />
+                    </div>
                 </v-expansion-panel-title>
 
                 <!-- 展開時の内容（TaskDetail） -->

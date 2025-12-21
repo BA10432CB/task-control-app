@@ -20,6 +20,14 @@ func main() {
 	subtaskUsecase := usecase.NewSubtaskUsecase(subtaskRepo, taskRepo)
 	subtaskHandler := handlers.NewSubtaskHandler(subtaskUsecase)
 
+	meetingRepo := repository.NewMeetingRepository("./data/meetings.json")
+	meetingUsecase := usecase.NewMeetingUsecase(meetingRepo)
+	meetingHandler := handlers.NewMeetingHandler(meetingUsecase)
+
+	reminderRepo := repository.NewReminderRepository("./data/reminders.json")
+	reminderUsecase := usecase.NewReminderUsecase(reminderRepo)
+	reminderHandler := handlers.NewReminderHandler(reminderUsecase)
+
 	r := gin.Default()
 
 	// CORS設定
@@ -50,6 +58,20 @@ func main() {
 		v1.PUT("/subtasks/:id", subtaskHandler.UpdateSubtask)
 		v1.DELETE("/subtasks/:id", subtaskHandler.DeleteSubtask)
 		// v1.PATCH("/subtasks/:id/complete", subtaskHandler.CompleteSubtask)
+
+		// 会議
+		v1.GET("/meetings", meetingHandler.ListMeetings)       // ?task_id=xxx でフィルタリング可能
+		v1.POST("/meetings", meetingHandler.CreateMeeting)
+		v1.GET("/meetings/:id", meetingHandler.GetMeeting)
+		v1.PUT("/meetings/:id", meetingHandler.UpdateMeeting)
+		v1.DELETE("/meetings/:id", meetingHandler.DeleteMeeting)
+
+		// リマインダー
+		v1.GET("/reminders", reminderHandler.ListReminders)      // ?task_id=xxx でフィルタリング可能
+		v1.POST("/reminders", reminderHandler.CreateReminder)
+		v1.GET("/reminders/:id", reminderHandler.GetReminder)
+		v1.PUT("/reminders/:id", reminderHandler.UpdateReminder)
+		v1.DELETE("/reminders/:id", reminderHandler.DeleteReminder)
 
 		// タスク
 		v1.GET("/tasks", taskHandler.ListTasks)
