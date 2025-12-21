@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { STATUS, PRIORITY_COLORS, PRIORITY_LABELS } from '@/utils/constant'
+import { STATUS, STATUS_LABELS, STATUS_COLORS, PRIORITY_COLORS, PRIORITY_LABELS } from '@/utils/constant'
 import { formatDate } from '@/utils/formatters'
 
 const props = defineProps({
@@ -56,8 +56,20 @@ const toggleStatus = () => {
         {{ task.title }}
         </v-list-item-title>
 
-        <!-- 優先度チップ -->
+        <!-- ステータスと優先度チップ -->
         <template v-slot:append>
+            <!-- ステータス -->
+            <v-chip
+                v-if="!isCompleted"
+                :color="STATUS_COLORS[task.status]"
+                size="small"
+                variant="outlined"
+                class="mr-2"
+            >
+                {{ STATUS_LABELS[task.status] }}
+            </v-chip>
+
+            <!-- 優先度 -->
             <v-chip
                 :color="PRIORITY_COLORS[task.priority]"
                 size="small"
