@@ -28,6 +28,11 @@ func main() {
 	reminderUsecase := usecase.NewReminderUsecase(reminderRepo)
 	reminderHandler := handlers.NewReminderHandler(reminderUsecase)
 
+	// エクスポート/インポート
+	exportRepo := repository.NewExportRepository(taskRepo, meetingRepo, reminderRepo)
+	exportUsecase := usecase.NewExportUsecase(exportRepo)
+	exportHandler := handlers.NewExportHandler(exportUsecase)
+
 	r := gin.Default()
 
 	// CORS設定
@@ -64,6 +69,7 @@ func main() {
 		v1.POST("/meetings", meetingHandler.CreateMeeting)
 		v1.GET("/meetings/:id", meetingHandler.GetMeeting)
 		v1.PUT("/meetings/:id", meetingHandler.UpdateMeeting)
+		v1.PATCH("/meetings/:id/attended", meetingHandler.MarkAsAttended) // 参加済みマーク
 		v1.DELETE("/meetings/:id", meetingHandler.DeleteMeeting)
 
 		// リマインダー
@@ -72,6 +78,10 @@ func main() {
 		v1.GET("/reminders/:id", reminderHandler.GetReminder)
 		v1.PUT("/reminders/:id", reminderHandler.UpdateReminder)
 		v1.DELETE("/reminders/:id", reminderHandler.DeleteReminder)
+
+		// エクスポート/インポート
+		v1.GET("/export", exportHandler.ExportData)
+		v1.POST("/import", exportHandler.ImportData) // ?mode=replace|merge|update
 
 		// タスク
 		v1.GET("/tasks", taskHandler.ListTasks)

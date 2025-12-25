@@ -124,3 +124,14 @@ func (h *MeetingHandler) DeleteMeeting(c *gin.Context) {
 	}
 	c.JSON(200, gin.H{"message": "Meeting deleted successfully"})
 }
+
+// MarkAsAttended - 会議を参加済みとしてマーク
+func (h *MeetingHandler) MarkAsAttended(c *gin.Context) {
+	id := c.Param("id")
+	meeting, err := h.usecase.MarkAsAttended(id)
+	if err != nil {
+		c.JSON(400, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(200, meeting)
+}

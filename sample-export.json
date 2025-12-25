@@ -1,0 +1,72 @@
+{
+  "version": "1.0",
+  "exported_at": "2025-12-25T08:57:25.468294+09:00",
+  "tasks": [
+    {
+      "id": "task-001",
+      "title": "プロジェクト企画書作成",
+      "description": "新規プロジェクトの企画書を作成する",
+      "status": 1,
+      "priority": 2,
+      "due_date": "2025-12-28T08:57:25.468294+09:00",
+      "created_at": "2025-12-18T08:57:25.468294+09:00",
+      "updated_at": "2025-12-25T08:57:25.468294+09:00"
+    },
+    {
+      "id": "task-002",
+      "title": "レビュー対応",
+      "description": "コードレビューの指摘事項に対応する",
+      "status": 0,
+      "priority": 1,
+      "due_date": "2025-12-24T08:57:25.468294+09:00",
+      "created_at": "2025-12-22T08:57:25.468294+09:00",
+      "updated_at": "2025-12-25T08:57:25.468294+09:00"
+    }
+  ],
+  "meetings": [
+    {
+      "id": "meeting-001",
+      "title": "週次ミーティング",
+      "start_time": "2025-12-25T10:57:25.468294+09:00",
+      "end_time": "2025-12-25T11:57:25.468294+09:00",
+      "location": "https://meet.google.com/abc-defg-hij",
+      "attended": false,
+      "created_at": "2025-12-24T08:57:25.468294+09:00",
+      "updated_at": "2025-12-25T08:57:25.468294+09:00"
+    },
+    {
+      "id": "meeting-002",
+      "title": "プロジェクトキックオフ",
+      "start_time": "2025-12-26T18:57:25.468294+09:00",
+      "end_time": "2025-12-26T19:27:25.468294+09:00",
+      "location": "会議室A",
+      "attended": false,
+      "created_at": "2025-12-25T08:57:25.468294+09:00",
+      "updated_at": "2025-12-25T08:57:25.468294+09:00"
+    }
+  ],
+  "reminders": [
+    {
+      "id": "reminder-001",
+      "title": "ドキュメント確認",
+      "description": "ドキュメントを確認する",
+      "notify_at": "2025-12-25T09:27:25.468294+09:00",
+      "created_at": "2025-12-24T08:57:25.468294+09:00",
+      "updated_at": "2025-12-25T08:57:25.468294+09:00"
+    },
+    {
+      "id": "reminder-002",
+      "title": "重要なリンクを確認",
+      "description": "https://example.com/important-link",
+      "notify_at": "2025-12-26T17:57:25.468294+09:00",
+      "created_at": "2025-12-25T08:57:25.468294+09:00",
+      "updated_at": "2025-12-25T08:57:25.468294+09:00"
+    }
+  ],
+  "metadata": {
+    "total_tasks": 2,
+    "total_meetings": 2,
+    "total_reminders": 2,
+    "checksum": "14b2a0363407e145bd56a4581072110cde9d9958a8b8de33e67027ab76a15837"
+  }
+}

@@ -1,8 +1,12 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useTaskStore } from '@/stores/taskStore'
+import { useMeetingStore } from '@/stores/meetingStore'
+import { useReminderStore } from '@/stores/reminderStore'
 import { STATUS, PRIORITY, STATUS_LABELS, PRIORITY_LABELS, PRIORITY_COLORS } from '@/utils/constant'
 import SubtaskList from './SubtaskList.vue'
+import MeetingList from './MeetingList.vue'
+import ReminderList from './ReminderList.vue'
 import VueDatePicker from '@vuepic/vue-datepicker'
 import '@vuepic/vue-datepicker/dist/main.css'
 
@@ -14,9 +18,23 @@ const props = defineProps({
 })
 
 const taskStore = useTaskStore()
+const meetingStore = useMeetingStore()
+const reminderStore = useReminderStore()
 
 // 編集可能なフィールド
 const editedTask = ref({ ...props.task })
+
+// タスクに紐づく会議とリマインダー
+const taskMeetings = computed(() => meetingStore.getMeetingsByTaskId(props.task.id))
+const taskReminders = computed(() => reminderStore.getRemindersByTaskId(props.task.id))
+
+// マウント時に会議とリマインダーを取得
+onMounted(async () => {
+    await Promise.all([
+        meetingStore.fetchMeetings(props.task.id),
+        reminderStore.fetchReminders(props.task.id)
+    ])
+})
 
 // 保存中フラグ
 const isSaving = ref(false)
@@ -129,10 +147,26 @@ const deleteTask = async () => {
 
         <!-- サブタスク一覧 -->
         <v-divider class="my-4" />
-        <!-- <div class="text-subtitle-2 mb-2">サブタスク</div> -->
+        <div class="text-subtitle-2 mb-2">サブタスク</div>
         <SubtaskList
             :task-id="task.id"
             :subtasks="task.subtasks"
+        />
+
+        <!-- 会議一覧 -->
+        <v-divider class="my-4" />
+        <div class="text-subtitle-2 mb-2">会議</div>
+        <MeetingList
+            :task-id="task.id"
+            :meetings="taskMeetings"
+        />
+
+        <!-- リマインダー一覧 -->
+        <v-divider class="my-4" />
+        <div class="text-subtitle-2 mb-2">リマインダー</div>
+        <ReminderList
+            :task-id="task.id"
+            :reminders="taskReminders"
         />
 
         <!-- アクションボタン -->

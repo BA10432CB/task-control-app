@@ -38,7 +38,6 @@ const toggleStatus = () => {
 
 <template>
     <v-list-item
-        :class="{ 'text-decoration-line-through': isCompleted }"
     >
         <!-- チェックボックス -->
         <template v-slot:prepend>
@@ -103,10 +102,6 @@ const toggleStatus = () => {
 </template>
 
 <style scoped>
-.text-decoration-line-through {
-    opacity: 0.6;
-}
-
 .v-list-item {
     cursor: pointer;
 }

@@ -57,7 +57,8 @@ func (u *MeetingUsecase) CreateMeeting(
 		Location:     location,
 		Description:  description,
 		Recurrence:   recurrence,
-		Notification: nil, // 今のところ固定
+		Notification: nil,   // 今のところ固定
+		Attended:     false, // デフォルトは未参加
 		CreatedAt:    time.Now(),
 		UpdatedAt:    time.Now(),
 	}
@@ -114,6 +115,7 @@ func (u *MeetingUsecase) UpdateMeeting(
 		Description:  description,
 		Recurrence:   recurrence,
 		Notification: existing.Notification,
+		Attended:     existing.Attended, // Attendedは保持
 		CreatedAt:    existing.CreatedAt,
 		UpdatedAt:    time.Now(),
 	}
@@ -143,4 +145,24 @@ func (u *MeetingUsecase) ListMeetings() ([]model.Meeting, error) {
 // ListMeetingsByTaskID - タスクIDで会議取得
 func (u *MeetingUsecase) ListMeetingsByTaskID(taskID string) ([]model.Meeting, error) {
 	return u.repo.FindByTaskID(taskID)
+}
+
+// MarkAsAttended - 会議を参加済みとしてマーク
+func (u *MeetingUsecase) MarkAsAttended(id string) (*model.Meeting, error) {
+	// 既存の会議を取得
+	existing, err := u.repo.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+
+	// Attendedをtrueに設定
+	existing.Attended = true
+	existing.UpdatedAt = time.Now()
+
+	// 更新
+	if err := u.repo.Update(*existing); err != nil {
+		return nil, err
+	}
+
+	return existing, nil
 }

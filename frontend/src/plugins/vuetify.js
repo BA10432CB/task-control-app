@@ -23,6 +23,10 @@ import { VCheckbox } from 'vuetify/components/VCheckbox'
 import { VExpansionPanels, VExpansionPanel, VExpansionPanelTitle, VExpansionPanelText } from 'vuetify/components/VExpansionPanel'
 import { VProgressCircular } from 'vuetify/components/VProgressCircular'
 import { VDivider } from 'vuetify/components/VDivider'
+import { VBanner } from 'vuetify/components/VBanner'
+import { VDialog } from 'vuetify/components/VDialog'
+import { VFileInput } from 'vuetify/components/VFileInput'
+import { VAlert } from 'vuetify/components/VAlert'
 
 const vuetify = createVuetify({
 components: {
@@ -61,6 +65,10 @@ components: {
     VExpansionPanelText,
     VProgressCircular,
     VDivider,
+    VBanner,
+    VDialog,
+    VFileInput,
+    VAlert,
 },
 theme: {
     defaultTheme: 'dark',

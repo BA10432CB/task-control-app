@@ -13,6 +13,7 @@ type Meeting struct {
 	Description  *string        `json:"description,omitempty"`  // イベントの説明
 	Recurrence   *string        `json:"recurrence,omitempty"`   // 繰り返し（例: "daily", "weekly", "monthly"）
 	Notification *time.Duration `json:"notification,omitempty"` // 通知時間（例: 5分前など）
+	Attended     bool           `json:"attended"`               // 参加済みフラグ
 	CreatedAt    time.Time      `json:"created_at"`             // 作成日時
 	UpdatedAt    time.Time      `json:"updated_at"`             // 更新日時
 }
