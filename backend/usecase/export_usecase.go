@@ -4,14 +4,18 @@ import (
 	"fmt"
 
 	"github.com/tanakatoshimitsu/task-control-app/backend/domain/model"
-	"github.com/tanakatoshimitsu/task-control-app/backend/repository"
 )
 
-type ExportUsecase struct {
-	repo *repository.ExportRepository
+type ExportRepository interface {
+	ExportAll() (*model.ExportData, error)
+	ImportAll(data *model.ExportData, mode model.ImportMode) error
 }
 
-func NewExportUsecase(repo *repository.ExportRepository) *ExportUsecase {
+type ExportUsecase struct {
+	repo ExportRepository
+}
+
+func NewExportUsecase(repo ExportRepository) *ExportUsecase {
 	return &ExportUsecase{repo: repo}
 }
 

@@ -7,22 +7,27 @@ import (
 	"sync"
 
 	"github.com/tanakatoshimitsu/task-control-app/backend/domain/model"
+	domain_repo "github.com/tanakatoshimitsu/task-control-app/backend/domain/repository"
 )
 
-type MeetingRepository struct {
+// JSONMeetingRepository はJSONファイルベースのMeetingRepositoryの実装です
+type JSONMeetingRepository struct {
 	filePath string
 	mu       sync.RWMutex // 並行アクセスを防ぐためのmutex
 }
 
-func NewMeetingRepository(filePath string) *MeetingRepository {
-	return &MeetingRepository{
+// interface実装の確認
+var _ domain_repo.MeetingRepository = (*JSONMeetingRepository)(nil)
+
+func NewJSONMeetingRepository(filePath string) *JSONMeetingRepository {
+	return &JSONMeetingRepository{
 		filePath: filePath,
 		mu:       sync.RWMutex{},
 	}
 }
 
 // FindAll - 全件取得
-func (r *MeetingRepository) FindAll() ([]model.Meeting, error) {
+func (r *JSONMeetingRepository) FindAll() ([]model.Meeting, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
@@ -30,7 +35,7 @@ func (r *MeetingRepository) FindAll() ([]model.Meeting, error) {
 }
 
 // FindByID - ID指定で取得
-func (r *MeetingRepository) FindByID(id string) (*model.Meeting, error) {
+func (r *JSONMeetingRepository) FindByID(id string) (*model.Meeting, error) {
 	meetings, err := r.FindAll()
 	if err != nil {
 		return nil, err
@@ -46,7 +51,7 @@ func (r *MeetingRepository) FindByID(id string) (*model.Meeting, error) {
 }
 
 // FindByTaskID - タスクIDで会議を取得
-func (r *MeetingRepository) FindByTaskID(taskID string) ([]model.Meeting, error) {
+func (r *JSONMeetingRepository) FindByTaskID(taskID string) ([]model.Meeting, error) {
 	meetings, err := r.FindAll()
 	if err != nil {
 		return nil, err
@@ -63,7 +68,7 @@ func (r *MeetingRepository) FindByTaskID(taskID string) ([]model.Meeting, error)
 }
 
 // ロックなしで読み込み（内部用）
-func (r *MeetingRepository) findAllWithoutLock() ([]model.Meeting, error) {
+func (r *JSONMeetingRepository) findAllWithoutLock() ([]model.Meeting, error) {
 	data, err := os.ReadFile(r.filePath)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -85,7 +90,7 @@ func (r *MeetingRepository) findAllWithoutLock() ([]model.Meeting, error) {
 }
 
 // saveWithoutLock - ロックなしで保存
-func (r *MeetingRepository) saveWithoutLock(meetings []model.Meeting) error {
+func (r *JSONMeetingRepository) saveWithoutLock(meetings []model.Meeting) error {
 	data, err := json.MarshalIndent(meetings, "", "  ")
 	if err != nil {
 		return err
@@ -95,7 +100,7 @@ func (r *MeetingRepository) saveWithoutLock(meetings []model.Meeting) error {
 }
 
 // Create - 会議を作成
-func (r *MeetingRepository) Create(meeting model.Meeting) error {
+func (r *JSONMeetingRepository) Create(meeting model.Meeting) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -116,7 +121,7 @@ func (r *MeetingRepository) Create(meeting model.Meeting) error {
 }
 
 // Update - 会議を更新
-func (r *MeetingRepository) Update(meeting model.Meeting) error {
+func (r *JSONMeetingRepository) Update(meeting model.Meeting) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -143,7 +148,7 @@ func (r *MeetingRepository) Update(meeting model.Meeting) error {
 }
 
 // Delete - 会議を削除
-func (r *MeetingRepository) Delete(id string) error {
+func (r *JSONMeetingRepository) Delete(id string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 

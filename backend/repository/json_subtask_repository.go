@@ -5,21 +5,22 @@ import (
 	"sync"
 
 	"github.com/tanakatoshimitsu/task-control-app/backend/domain/model"
+	domain_repo "github.com/tanakatoshimitsu/task-control-app/backend/domain/repository"
 )
 
-type SubtaskRepository struct {
-	taskRepo *TaskRepository
+type JSONSubtaskRepository struct {
+	taskRepo domain_repo.TaskRepository
 	mu       sync.RWMutex
 }
 
-func NewSubtaskRepository(taskRepo *TaskRepository) *SubtaskRepository {
-	return &SubtaskRepository{
+func NewJSONSubtaskRepository(taskRepo domain_repo.TaskRepository) *JSONSubtaskRepository {
+	return &JSONSubtaskRepository{
 		taskRepo: taskRepo,
 	}
 }
 
 // Create - サブタスク作成
-func (r *SubtaskRepository) Create(subtask model.Subtask) error {
+func (r *JSONSubtaskRepository) Create(subtask model.Subtask) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -40,7 +41,7 @@ func (r *SubtaskRepository) Create(subtask model.Subtask) error {
 }
 
 // Update - サブタスク更新
-func (r *SubtaskRepository) Update(subtask model.Subtask) error {
+func (r *JSONSubtaskRepository) Update(subtask model.Subtask) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -72,7 +73,7 @@ func (r *SubtaskRepository) Update(subtask model.Subtask) error {
 }
 
 // FindByID - ID指定でサブタスク取得
-func (r *SubtaskRepository) FindByID(id string) (*model.Subtask, error) {
+func (r *JSONSubtaskRepository) FindByID(id string) (*model.Subtask, error) {
 	// 全タスクを取得
 	tasks, err := r.taskRepo.FindAll()
 	if err != nil {
@@ -92,7 +93,7 @@ func (r *SubtaskRepository) FindByID(id string) (*model.Subtask, error) {
 }
 
 // FindByTaskID - 親タスクIDでサブタスク一覧取得
-func (r *SubtaskRepository) FindByTaskID(taskID string) ([]model.Subtask, error) {
+func (r *JSONSubtaskRepository) FindByTaskID(taskID string) ([]model.Subtask, error) {
 	task, err := r.taskRepo.FindByID(taskID)
 	if err != nil {
 		return nil, err
@@ -105,7 +106,7 @@ func (r *SubtaskRepository) FindByTaskID(taskID string) ([]model.Subtask, error)
 }
 
 // Delete - サブタスク削除
-func (r *SubtaskRepository) Delete(id string) error {
+func (r *JSONSubtaskRepository) Delete(id string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 

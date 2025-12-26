@@ -5,14 +5,14 @@ import (
 	"time"
 
 	"github.com/tanakatoshimitsu/task-control-app/backend/domain/model"
-	"github.com/tanakatoshimitsu/task-control-app/backend/repository"
+	domain_repo "github.com/tanakatoshimitsu/task-control-app/backend/domain/repository"
 )
 
 type ReminderUsecase struct {
-	repo *repository.ReminderRepository
+	repo domain_repo.ReminderRepository
 }
 
-func NewReminderUsecase(repo *repository.ReminderRepository) *ReminderUsecase {
+func NewReminderUsecase(repo domain_repo.ReminderRepository) *ReminderUsecase {
 	return &ReminderUsecase{repo: repo}
 }
 

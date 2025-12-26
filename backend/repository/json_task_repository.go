@@ -7,15 +7,20 @@ import (
 	"sync"
 
 	"github.com/tanakatoshimitsu/task-control-app/backend/domain/model"
+	domain_repo "github.com/tanakatoshimitsu/task-control-app/backend/domain/repository"
 )
 
-type TaskRepository struct {
+// JSONTaskRepository はJSONファイルベースのTaskRepositoryの実装です
+type JSONTaskRepository struct {
 	filePath string
 	mu       sync.RWMutex // 並行アクセスを防ぐためのmutex
 }
 
-func NewTaskRepository(filePath string) *TaskRepository {
-	return &TaskRepository{
+// interface実装の確認
+var _ domain_repo.TaskRepository = (*JSONTaskRepository)(nil)
+
+func NewJSONTaskRepository(filePath string) *JSONTaskRepository {
+	return &JSONTaskRepository{
 		filePath: filePath,
 		mu:       sync.RWMutex{},
 	}
@@ -23,7 +28,7 @@ func NewTaskRepository(filePath string) *TaskRepository {
 
 // タスク一覧を取得
 // FindAll - 全件取得
-func (r *TaskRepository) FindAll() ([]model.Task, error) {
+func (r *JSONTaskRepository) FindAll() ([]model.Task, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
@@ -32,7 +37,7 @@ func (r *TaskRepository) FindAll() ([]model.Task, error) {
 
 // ID指定でタスク取得
 // 将来的にデータが大量になった場合、goroutineで並列化することも検討
-func (r *TaskRepository) FindByID(id string) (*model.Task, error) {
+func (r *JSONTaskRepository) FindByID(id string) (*model.Task, error) {
 	tasks, err := r.FindAll()
 	if err != nil {
 		return nil, err
@@ -48,7 +53,7 @@ func (r *TaskRepository) FindByID(id string) (*model.Task, error) {
 }
 
 // ロックなしで読み込み（内部用）
-func (r *TaskRepository) findAllWithoutLock() ([]model.Task, error) {
+func (r *JSONTaskRepository) findAllWithoutLock() ([]model.Task, error) {
 	data, err := os.ReadFile(r.filePath)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -70,7 +75,7 @@ func (r *TaskRepository) findAllWithoutLock() ([]model.Task, error) {
 }
 
 // saveWithoutLock - ロックなしで保存
-func (r *TaskRepository) saveWithoutLock(tasks []model.Task) error {
+func (r *JSONTaskRepository) saveWithoutLock(tasks []model.Task) error {
 	data, err := json.MarshalIndent(tasks, "", "  ")
 	if err != nil {
 		return err
@@ -80,7 +85,7 @@ func (r *TaskRepository) saveWithoutLock(tasks []model.Task) error {
 }
 
 // Create - タスクを配列に追加する
-func (r *TaskRepository) Create(task model.Task) error {
+func (r *JSONTaskRepository) Create(task model.Task) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -101,7 +106,7 @@ func (r *TaskRepository) Create(task model.Task) error {
 }
 
 // Update - タスクを置き換えるだけ
-func (r *TaskRepository) Update(task model.Task) error {
+func (r *JSONTaskRepository) Update(task model.Task) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -128,7 +133,7 @@ func (r *TaskRepository) Update(task model.Task) error {
 }
 
 // Delete - IDを除外して保存
-func (r *TaskRepository) Delete(id string) error {
+func (r *JSONTaskRepository) Delete(id string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 

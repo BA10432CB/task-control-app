@@ -1,35 +1,78 @@
 package main
 
 import (
+	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	domain_repo "github.com/tanakatoshimitsu/task-control-app/backend/domain/repository"
 	"github.com/tanakatoshimitsu/task-control-app/backend/handlers"
 	"github.com/tanakatoshimitsu/task-control-app/backend/repository"
 	"github.com/tanakatoshimitsu/task-control-app/backend/usecase"
 )
 
 func main() {
-	taskRepo := repository.NewTaskRepository("./data/tasks.json")
-	taskUsecase := usecase.NewTaskUsecase(*taskRepo)
+	// STORAGE_MODE環境変数でリポジトリ実装を切り替え
+	// json（デフォルト）: JSONファイルベース（開発用）
+	// applescript: macOSアプリ連携（本番用）
+	storageMode := os.Getenv("STORAGE_MODE")
+	if storageMode == "" {
+		storageMode = "json" // デフォルトはJSON
+	}
+
+	log.Printf("Starting with storage mode: %s", storageMode)
+
+	var taskRepo domain_repo.TaskRepository
+	var meetingRepo domain_repo.MeetingRepository
+	var reminderRepo domain_repo.ReminderRepository
+
+	if storageMode == "applescript" {
+		// AppleScript実装のリポジトリを作成
+		var err error
+		taskRepo, err = repository.NewAppleScriptTaskRepository()
+		if err != nil {
+			log.Fatalf("Failed to create AppleScriptTaskRepository: %v", err)
+		}
+
+		meetingRepo, err = repository.NewAppleScriptMeetingRepository()
+		if err != nil {
+			log.Fatalf("Failed to create AppleScriptMeetingRepository: %v", err)
+		}
+
+		reminderRepo, err = repository.NewAppleScriptReminderRepository()
+		if err != nil {
+			log.Fatalf("Failed to create AppleScriptReminderRepository: %v", err)
+		}
+
+		log.Println("Using AppleScript repositories (macOS app integration)")
+	} else {
+		// JSON実装のリポジトリを作成
+		taskRepo = repository.NewJSONTaskRepository("./data/tasks.json")
+		meetingRepo = repository.NewJSONMeetingRepository("./data/meetings.json")
+		reminderRepo = repository.NewJSONReminderRepository("./data/reminders.json")
+
+		log.Println("Using JSON repositories (file-based storage)")
+	}
+
+	// Usecaseとハンドラーの作成（リポジトリ実装に依存しない）
+	taskUsecase := usecase.NewTaskUsecase(taskRepo)
 	taskHandler := handlers.NewTaskHandler(taskUsecase)
 
-	subtaskRepo := repository.NewSubtaskRepository(taskRepo)
+	subtaskRepo := repository.NewJSONSubtaskRepository(taskRepo)
 	subtaskUsecase := usecase.NewSubtaskUsecase(subtaskRepo, taskRepo)
 	subtaskHandler := handlers.NewSubtaskHandler(subtaskUsecase)
 
-	meetingRepo := repository.NewMeetingRepository("./data/meetings.json")
 	meetingUsecase := usecase.NewMeetingUsecase(meetingRepo)
 	meetingHandler := handlers.NewMeetingHandler(meetingUsecase)
 
-	reminderRepo := repository.NewReminderRepository("./data/reminders.json")
 	reminderUsecase := usecase.NewReminderUsecase(reminderRepo)
 	reminderHandler := handlers.NewReminderHandler(reminderUsecase)
 
-	// エクスポート/インポート
-	exportRepo := repository.NewExportRepository(taskRepo, meetingRepo, reminderRepo)
+	// エクスポート/インポート（JSON実装のみサポート）
+	exportRepo := repository.NewJSONExportRepository(taskRepo, meetingRepo, reminderRepo)
 	exportUsecase := usecase.NewExportUsecase(exportRepo)
 	exportHandler := handlers.NewExportHandler(exportUsecase)
 

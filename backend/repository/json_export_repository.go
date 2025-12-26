@@ -5,21 +5,22 @@ import (
 	"time"
 
 	"github.com/tanakatoshimitsu/task-control-app/backend/domain/model"
+	domain_repo "github.com/tanakatoshimitsu/task-control-app/backend/domain/repository"
 )
 
-// ExportRepository はエクスポート/インポート機能を提供します
-type ExportRepository struct {
-	taskRepo     *TaskRepository
-	meetingRepo  *MeetingRepository
-	reminderRepo *ReminderRepository
+// JSONExportRepository はエクスポート/インポート機能を提供します
+type JSONExportRepository struct {
+	taskRepo     domain_repo.TaskRepository
+	meetingRepo  domain_repo.MeetingRepository
+	reminderRepo domain_repo.ReminderRepository
 }
 
-func NewExportRepository(
-	taskRepo *TaskRepository,
-	meetingRepo *MeetingRepository,
-	reminderRepo *ReminderRepository,
-) *ExportRepository {
-	return &ExportRepository{
+func NewJSONExportRepository(
+	taskRepo domain_repo.TaskRepository,
+	meetingRepo domain_repo.MeetingRepository,
+	reminderRepo domain_repo.ReminderRepository,
+) *JSONExportRepository {
+	return &JSONExportRepository{
 		taskRepo:     taskRepo,
 		meetingRepo:  meetingRepo,
 		reminderRepo: reminderRepo,
@@ -27,7 +28,7 @@ func NewExportRepository(
 }
 
 // ExportAll は全データをエクスポートします
-func (r *ExportRepository) ExportAll() (*model.ExportData, error) {
+func (r *JSONExportRepository) ExportAll() (*model.ExportData, error) {
 	tasks, err := r.taskRepo.FindAll()
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch tasks: %w", err)
@@ -67,7 +68,7 @@ func (r *ExportRepository) ExportAll() (*model.ExportData, error) {
 }
 
 // ImportAll はデータをインポートします
-func (r *ExportRepository) ImportAll(data *model.ExportData, mode model.ImportMode) error {
+func (r *JSONExportRepository) ImportAll(data *model.ExportData, mode model.ImportMode) error {
 	// チェックサム検証（checksumが空でない場合のみ）
 	if data.Metadata.Checksum != "" {
 		valid, err := data.ValidateChecksum()
@@ -97,36 +98,39 @@ func (r *ExportRepository) ImportAll(data *model.ExportData, mode model.ImportMo
 }
 
 // importReplace は既存データを全削除して置き換えます
-func (r *ExportRepository) importReplace(data *model.ExportData) error {
-	// タスク
-	r.taskRepo.mu.Lock()
-	if err := r.taskRepo.saveWithoutLock(data.Tasks); err != nil {
-		r.taskRepo.mu.Unlock()
+func (r *JSONExportRepository) importReplace(data *model.ExportData) error {
+	// タスク - JSONTaskRepositoryにキャストして内部メソッドにアクセス
+	jsonTaskRepo := r.taskRepo.(*JSONTaskRepository)
+	jsonTaskRepo.mu.Lock()
+	if err := jsonTaskRepo.saveWithoutLock(data.Tasks); err != nil {
+		jsonTaskRepo.mu.Unlock()
 		return fmt.Errorf("failed to save tasks: %w", err)
 	}
-	r.taskRepo.mu.Unlock()
+	jsonTaskRepo.mu.Unlock()
 
 	// ミーティング
-	r.meetingRepo.mu.Lock()
-	if err := r.meetingRepo.saveWithoutLock(data.Meetings); err != nil {
-		r.meetingRepo.mu.Unlock()
+	jsonMeetingRepo := r.meetingRepo.(*JSONMeetingRepository)
+	jsonMeetingRepo.mu.Lock()
+	if err := jsonMeetingRepo.saveWithoutLock(data.Meetings); err != nil {
+		jsonMeetingRepo.mu.Unlock()
 		return fmt.Errorf("failed to save meetings: %w", err)
 	}
-	r.meetingRepo.mu.Unlock()
+	jsonMeetingRepo.mu.Unlock()
 
 	// リマインダー
-	r.reminderRepo.mu.Lock()
-	if err := r.reminderRepo.saveWithoutLock(data.Reminders); err != nil {
-		r.reminderRepo.mu.Unlock()
+	jsonReminderRepo := r.reminderRepo.(*JSONReminderRepository)
+	jsonReminderRepo.mu.Lock()
+	if err := jsonReminderRepo.saveWithoutLock(data.Reminders); err != nil {
+		jsonReminderRepo.mu.Unlock()
 		return fmt.Errorf("failed to save reminders: %w", err)
 	}
-	r.reminderRepo.mu.Unlock()
+	jsonReminderRepo.mu.Unlock()
 
 	return nil
 }
 
 // importMerge は新規IDのみ追加します
-func (r *ExportRepository) importMerge(data *model.ExportData) error {
+func (r *JSONExportRepository) importMerge(data *model.ExportData) error {
 	// タスク
 	existingTasks, err := r.taskRepo.FindAll()
 	if err != nil {
@@ -185,7 +189,7 @@ func (r *ExportRepository) importMerge(data *model.ExportData) error {
 }
 
 // importUpdate は既存IDは更新、新規IDは追加します
-func (r *ExportRepository) importUpdate(data *model.ExportData) error {
+func (r *JSONExportRepository) importUpdate(data *model.ExportData) error {
 	// タスク
 	existingTasks, err := r.taskRepo.FindAll()
 	if err != nil {

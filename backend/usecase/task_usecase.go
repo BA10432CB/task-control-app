@@ -5,14 +5,14 @@ import (
 	"time"
 
 	"github.com/tanakatoshimitsu/task-control-app/backend/domain/model"
-	"github.com/tanakatoshimitsu/task-control-app/backend/repository"
+	domain_repo "github.com/tanakatoshimitsu/task-control-app/backend/domain/repository"
 )
 
 type TaskUsecase struct {
-	repo repository.TaskRepository
+	repo domain_repo.TaskRepository
 }
 
-func NewTaskUsecase(repo repository.TaskRepository) *TaskUsecase {
+func NewTaskUsecase(repo domain_repo.TaskRepository) *TaskUsecase {
 	return &TaskUsecase{repo: repo}
 }
 

@@ -5,14 +5,14 @@ import (
 	"time"
 
 	"github.com/tanakatoshimitsu/task-control-app/backend/domain/model"
-	"github.com/tanakatoshimitsu/task-control-app/backend/repository"
+	domain_repo "github.com/tanakatoshimitsu/task-control-app/backend/domain/repository"
 )
 
 type MeetingUsecase struct {
-	repo *repository.MeetingRepository
+	repo domain_repo.MeetingRepository
 }
 
-func NewMeetingUsecase(repo *repository.MeetingRepository) *MeetingUsecase {
+func NewMeetingUsecase(repo domain_repo.MeetingRepository) *MeetingUsecase {
 	return &MeetingUsecase{repo: repo}
 }
 

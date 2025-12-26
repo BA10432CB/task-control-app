@@ -7,22 +7,27 @@ import (
 	"sync"
 
 	"github.com/tanakatoshimitsu/task-control-app/backend/domain/model"
+	domain_repo "github.com/tanakatoshimitsu/task-control-app/backend/domain/repository"
 )
 
-type ReminderRepository struct {
+// JSONReminderRepository はJSONファイルベースのReminderRepositoryの実装です
+type JSONReminderRepository struct {
 	filePath string
 	mu       sync.RWMutex // 並行アクセスを防ぐためのmutex
 }
 
-func NewReminderRepository(filePath string) *ReminderRepository {
-	return &ReminderRepository{
+// interface実装の確認
+var _ domain_repo.ReminderRepository = (*JSONReminderRepository)(nil)
+
+func NewJSONReminderRepository(filePath string) *JSONReminderRepository {
+	return &JSONReminderRepository{
 		filePath: filePath,
 		mu:       sync.RWMutex{},
 	}
 }
 
 // FindAll - 全件取得
-func (r *ReminderRepository) FindAll() ([]model.Reminder, error) {
+func (r *JSONReminderRepository) FindAll() ([]model.Reminder, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
@@ -30,7 +35,7 @@ func (r *ReminderRepository) FindAll() ([]model.Reminder, error) {
 }
 
 // FindByID - ID指定で取得
-func (r *ReminderRepository) FindByID(id string) (*model.Reminder, error) {
+func (r *JSONReminderRepository) FindByID(id string) (*model.Reminder, error) {
 	reminders, err := r.FindAll()
 	if err != nil {
 		return nil, err
@@ -46,7 +51,7 @@ func (r *ReminderRepository) FindByID(id string) (*model.Reminder, error) {
 }
 
 // FindByTaskID - タスクIDでリマインダーを取得
-func (r *ReminderRepository) FindByTaskID(taskID string) ([]model.Reminder, error) {
+func (r *JSONReminderRepository) FindByTaskID(taskID string) ([]model.Reminder, error) {
 	reminders, err := r.FindAll()
 	if err != nil {
 		return nil, err
@@ -63,7 +68,7 @@ func (r *ReminderRepository) FindByTaskID(taskID string) ([]model.Reminder, erro
 }
 
 // ロックなしで読み込み（内部用）
-func (r *ReminderRepository) findAllWithoutLock() ([]model.Reminder, error) {
+func (r *JSONReminderRepository) findAllWithoutLock() ([]model.Reminder, error) {
 	data, err := os.ReadFile(r.filePath)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -85,7 +90,7 @@ func (r *ReminderRepository) findAllWithoutLock() ([]model.Reminder, error) {
 }
 
 // saveWithoutLock - ロックなしで保存
-func (r *ReminderRepository) saveWithoutLock(reminders []model.Reminder) error {
+func (r *JSONReminderRepository) saveWithoutLock(reminders []model.Reminder) error {
 	data, err := json.MarshalIndent(reminders, "", "  ")
 	if err != nil {
 		return err
@@ -95,7 +100,7 @@ func (r *ReminderRepository) saveWithoutLock(reminders []model.Reminder) error {
 }
 
 // Create - リマインダーを作成
-func (r *ReminderRepository) Create(reminder model.Reminder) error {
+func (r *JSONReminderRepository) Create(reminder model.Reminder) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -116,7 +121,7 @@ func (r *ReminderRepository) Create(reminder model.Reminder) error {
 }
 
 // Update - リマインダーを更新
-func (r *ReminderRepository) Update(reminder model.Reminder) error {
+func (r *JSONReminderRepository) Update(reminder model.Reminder) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -143,7 +148,7 @@ func (r *ReminderRepository) Update(reminder model.Reminder) error {
 }
 
 // Delete - リマインダーを削除
-func (r *ReminderRepository) Delete(id string) error {
+func (r *JSONReminderRepository) Delete(id string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
